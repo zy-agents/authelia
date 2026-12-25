@@ -666,6 +666,14 @@ identity_validation:
         # ...
         # -----END PRIVATE KEY-----
 
+      ## The path to the PEM-encoded certificate chain used with private_key_path for Mutual TLS.
+      ## Reloaded from disk for each new TLS handshake.
+      # certificate_chain_path: '/config/certs/client.crt'
+
+      ## The path to the PEM-encoded private key used with certificate_chain_path for Mutual TLS.
+      ## Reloaded from disk for each new TLS handshake.
+      # private_key_path: '/config/certs/client.key'
+
     ## Connection Pooling configuration.
     # pooling:
       ## Enable Pooling.
@@ -1568,6 +1576,14 @@ session:
         # ...
         # -----END PRIVATE KEY-----
 
+      ## The path to the PEM-encoded certificate chain used with private_key_path for Mutual TLS.
+      ## Reloaded from disk for each new TLS handshake.
+      # certificate_chain_path: '/config/certs/client.crt'
+
+      ## The path to the PEM-encoded private key used with certificate_chain_path for Mutual TLS.
+      ## Reloaded from disk for each new TLS handshake.
+      # private_key_path: '/config/certs/client.key'
+
   ##
   ## PostgreSQL (Storage Provider)
   ##
@@ -1601,6 +1617,8 @@ session:
             # -----BEGIN PRIVATE KEY-----
             # ...
             # -----END PRIVATE KEY-----
+          # certificate_chain_path: '/config/certs/client.crt'
+          # private_key_path: '/config/certs/client.key'
 
     ## The database name to use.
     # database: 'authelia'
@@ -1654,6 +1672,14 @@ session:
         # -----BEGIN PRIVATE KEY-----
         # ...
         # -----END PRIVATE KEY-----
+
+      ## The path to the PEM-encoded certificate chain used with private_key_path for Mutual TLS.
+      ## Reloaded from disk for each new TLS handshake.
+      # certificate_chain_path: '/config/certs/client.crt'
+
+      ## The path to the PEM-encoded private key used with certificate_chain_path for Mutual TLS.
+      ## Reloaded from disk for each new TLS handshake.
+      # private_key_path: '/config/certs/client.key'
 
 ##
 ## Notification Provider
@@ -1752,6 +1778,14 @@ session:
         # -----BEGIN PRIVATE KEY-----
         # ...
         # -----END PRIVATE KEY-----
+
+      ## The path to the PEM-encoded certificate chain used with private_key_path for Mutual TLS.
+      ## Reloaded from disk for each new TLS handshake.
+      # certificate_chain_path: '/config/certs/client.crt'
+
+      ## The path to the PEM-encoded private key used with certificate_chain_path for Mutual TLS.
+      ## Reloaded from disk for each new TLS handshake.
+      # private_key_path: '/config/certs/client.key'
 
 ##
 ## Identity Providers

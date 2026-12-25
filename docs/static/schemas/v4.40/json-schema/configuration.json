@@ -6946,10 +6946,20 @@
           "title": "Private Key",
           "description": "The private key."
         },
+        "private_key_path": {
+          "type": "string",
+          "title": "Private Key Path",
+          "description": "The path to the private key."
+        },
         "certificate_chain": {
           "$ref": "#/$defs/X509CertificateChain",
           "title": "Certificate Chain",
           "description": "The certificate chain."
+        },
+        "certificate_chain_path": {
+          "type": "string",
+          "title": "Certificate Chain Path",
+          "description": "The path to the certificate chain."
         }
       },
       "additionalProperties": false,

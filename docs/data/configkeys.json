@@ -390,6 +390,11 @@
     "env": "AUTHELIA_AUTHENTICATION_BACKEND_LDAP_TLS_CERTIFICATE_CHAIN_FILE"
   },
   {
+    "path": "authentication_backend.ldap.tls.certificate_chain_path",
+    "secret": false,
+    "env": "AUTHELIA_AUTHENTICATION_BACKEND_LDAP_TLS_CERTIFICATE_CHAIN_PATH"
+  },
+  {
     "path": "authentication_backend.ldap.tls.maximum_version",
     "secret": false,
     "env": "AUTHELIA_AUTHENTICATION_BACKEND_LDAP_TLS_MAXIMUM_VERSION"
@@ -403,6 +408,11 @@
     "path": "authentication_backend.ldap.tls.private_key",
     "secret": true,
     "env": "AUTHELIA_AUTHENTICATION_BACKEND_LDAP_TLS_PRIVATE_KEY_FILE"
+  },
+  {
+    "path": "authentication_backend.ldap.tls.private_key_path",
+    "secret": false,
+    "env": "AUTHELIA_AUTHENTICATION_BACKEND_LDAP_TLS_PRIVATE_KEY_PATH"
   },
   {
     "path": "authentication_backend.ldap.tls.server_name",
@@ -615,6 +625,11 @@
     "env": "AUTHELIA_CACHE_REDIS_TLS_CERTIFICATE_CHAIN_FILE"
   },
   {
+    "path": "cache.redis.tls.certificate_chain_path",
+    "secret": false,
+    "env": "AUTHELIA_CACHE_REDIS_TLS_CERTIFICATE_CHAIN_PATH"
+  },
+  {
     "path": "cache.redis.tls.maximum_version",
     "secret": false,
     "env": "AUTHELIA_CACHE_REDIS_TLS_MAXIMUM_VERSION"
@@ -628,6 +643,11 @@
     "path": "cache.redis.tls.private_key",
     "secret": true,
     "env": "AUTHELIA_CACHE_REDIS_TLS_PRIVATE_KEY_FILE"
+  },
+  {
+    "path": "cache.redis.tls.private_key_path",
+    "secret": false,
+    "env": "AUTHELIA_CACHE_REDIS_TLS_PRIVATE_KEY_PATH"
   },
   {
     "path": "cache.redis.tls.server_name",
@@ -790,6 +810,11 @@
     "env": "AUTHELIA_CACHE_REDIS_CLUSTER_TLS_CERTIFICATE_CHAIN_FILE"
   },
   {
+    "path": "cache.redis_cluster.tls.certificate_chain_path",
+    "secret": false,
+    "env": "AUTHELIA_CACHE_REDIS_CLUSTER_TLS_CERTIFICATE_CHAIN_PATH"
+  },
+  {
     "path": "cache.redis_cluster.tls.maximum_version",
     "secret": false,
     "env": "AUTHELIA_CACHE_REDIS_CLUSTER_TLS_MAXIMUM_VERSION"
@@ -803,6 +828,11 @@
     "path": "cache.redis_cluster.tls.private_key",
     "secret": true,
     "env": "AUTHELIA_CACHE_REDIS_CLUSTER_TLS_PRIVATE_KEY_FILE"
+  },
+  {
+    "path": "cache.redis_cluster.tls.private_key_path",
+    "secret": false,
+    "env": "AUTHELIA_CACHE_REDIS_CLUSTER_TLS_PRIVATE_KEY_PATH"
   },
   {
     "path": "cache.redis_cluster.tls.server_name",
@@ -980,6 +1010,11 @@
     "env": "AUTHELIA_CACHE_REDIS_SENTINEL_TLS_CERTIFICATE_CHAIN_FILE"
   },
   {
+    "path": "cache.redis_sentinel.tls.certificate_chain_path",
+    "secret": false,
+    "env": "AUTHELIA_CACHE_REDIS_SENTINEL_TLS_CERTIFICATE_CHAIN_PATH"
+  },
+  {
     "path": "cache.redis_sentinel.tls.maximum_version",
     "secret": false,
     "env": "AUTHELIA_CACHE_REDIS_SENTINEL_TLS_MAXIMUM_VERSION"
@@ -993,6 +1028,11 @@
     "path": "cache.redis_sentinel.tls.private_key",
     "secret": true,
     "env": "AUTHELIA_CACHE_REDIS_SENTINEL_TLS_PRIVATE_KEY_FILE"
+  },
+  {
+    "path": "cache.redis_sentinel.tls.private_key_path",
+    "secret": false,
+    "env": "AUTHELIA_CACHE_REDIS_SENTINEL_TLS_PRIVATE_KEY_PATH"
   },
   {
     "path": "cache.redis_sentinel.tls.server_name",
@@ -1505,6 +1545,11 @@
     "env": "AUTHELIA_NOTIFIER_SMTP_TLS_CERTIFICATE_CHAIN_FILE"
   },
   {
+    "path": "notifier.smtp.tls.certificate_chain_path",
+    "secret": false,
+    "env": "AUTHELIA_NOTIFIER_SMTP_TLS_CERTIFICATE_CHAIN_PATH"
+  },
+  {
     "path": "notifier.smtp.tls.maximum_version",
     "secret": false,
     "env": "AUTHELIA_NOTIFIER_SMTP_TLS_MAXIMUM_VERSION"
@@ -1518,6 +1563,11 @@
     "path": "notifier.smtp.tls.private_key",
     "secret": true,
     "env": "AUTHELIA_NOTIFIER_SMTP_TLS_PRIVATE_KEY_FILE"
+  },
+  {
+    "path": "notifier.smtp.tls.private_key_path",
+    "secret": false,
+    "env": "AUTHELIA_NOTIFIER_SMTP_TLS_PRIVATE_KEY_PATH"
   },
   {
     "path": "notifier.smtp.tls.server_name",
@@ -2005,6 +2055,11 @@
     "env": "AUTHELIA_STORAGE_MYSQL_TLS_CERTIFICATE_CHAIN_FILE"
   },
   {
+    "path": "storage.mysql.tls.certificate_chain_path",
+    "secret": false,
+    "env": "AUTHELIA_STORAGE_MYSQL_TLS_CERTIFICATE_CHAIN_PATH"
+  },
+  {
     "path": "storage.mysql.tls.maximum_version",
     "secret": false,
     "env": "AUTHELIA_STORAGE_MYSQL_TLS_MAXIMUM_VERSION"
@@ -2018,6 +2073,11 @@
     "path": "storage.mysql.tls.private_key",
     "secret": true,
     "env": "AUTHELIA_STORAGE_MYSQL_TLS_PRIVATE_KEY_FILE"
+  },
+  {
+    "path": "storage.mysql.tls.private_key_path",
+    "secret": false,
+    "env": "AUTHELIA_STORAGE_MYSQL_TLS_PRIVATE_KEY_PATH"
   },
   {
     "path": "storage.mysql.tls.server_name",
@@ -2065,6 +2125,11 @@
     "env": "AUTHELIA_STORAGE_POSTGRES_TLS_CERTIFICATE_CHAIN_FILE"
   },
   {
+    "path": "storage.postgres.tls.certificate_chain_path",
+    "secret": false,
+    "env": "AUTHELIA_STORAGE_POSTGRES_TLS_CERTIFICATE_CHAIN_PATH"
+  },
+  {
     "path": "storage.postgres.tls.maximum_version",
     "secret": false,
     "env": "AUTHELIA_STORAGE_POSTGRES_TLS_MAXIMUM_VERSION"
@@ -2078,6 +2143,11 @@
     "path": "storage.postgres.tls.private_key",
     "secret": true,
     "env": "AUTHELIA_STORAGE_POSTGRES_TLS_PRIVATE_KEY_FILE"
+  },
+  {
+    "path": "storage.postgres.tls.private_key_path",
+    "secret": false,
+    "env": "AUTHELIA_STORAGE_POSTGRES_TLS_PRIVATE_KEY_PATH"
   },
   {
     "path": "storage.postgres.tls.server_name",

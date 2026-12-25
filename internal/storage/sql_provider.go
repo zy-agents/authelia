@@ -41,6 +41,17 @@ func NewProvider(config *schema.Configuration, caCertPool *x509.CertPool) (provi
 
 // NewSQLProvider generates a generic SQLProvider to be used with other SQL provider NewUp's.
 func NewSQLProvider(config *schema.Configuration, name, driverName, dataSourceName string) (provider SQLProvider, err error) {
+	return newSQLProviderWithOpenDB(config, name, driverName, func() (*sqlx.DB, error) {
+		db, err := sqlx.Open(driverName, dataSourceName)
+		if err != nil {
+			return nil, fmt.Errorf("error opening database: %w", err)
+		}
+
+		return db, nil
+	})
+}
+
+func newSQLProviderWithOpenDB(config *schema.Configuration, name, driverName string, openDB func() (*sqlx.DB, error)) (provider SQLProvider, err error) {
 	var (
 		db         *sqlx.DB
 		encryption []byte
@@ -50,8 +61,8 @@ func NewSQLProvider(config *schema.Configuration, name, driverName, dataSourceNa
 		return provider, fmt.Errorf("error occurred deriving encryption key: %w", err)
 	}
 
-	if db, err = sqlx.Open(driverName, dataSourceName); err != nil {
-		return provider, fmt.Errorf("error opening database: %w", err)
+	if db, err = openDB(); err != nil {
+		return provider, err
 	}
 
 	provider = SQLProvider{

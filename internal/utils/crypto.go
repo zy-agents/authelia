@@ -320,9 +320,24 @@ func NewTLSConfig(config *schema.TLS, rootCAs *x509.CertPool) (tlsConfig *tls.Co
 		return nil
 	}
 
-	var certificates []tls.Certificate
+	var (
+		certificates         []tls.Certificate
+		getClientCertificate func(*tls.CertificateRequestInfo) (*tls.Certificate, error)
+	)
 
-	if config.PrivateKey != nil && config.CertificateChain.HasCertificates() {
+	switch {
+	case config.CertificateChainPath != "" && config.PrivateKeyPath != "":
+		certPath, keyPath := config.CertificateChainPath, config.PrivateKeyPath
+
+		getClientCertificate = func(_ *tls.CertificateRequestInfo) (*tls.Certificate, error) {
+			cert, err := tls.LoadX509KeyPair(certPath, keyPath)
+			if err != nil {
+				return nil, fmt.Errorf("failed to load client certificate '%s' and private key '%s': %w", certPath, keyPath, err)
+			}
+
+			return &cert, nil
+		}
+	case config.PrivateKey != nil && config.CertificateChain.HasCertificates():
 		certificates = []tls.Certificate{
 			{
 				Certificate: config.CertificateChain.CertificatesRaw(),
@@ -333,12 +348,13 @@ func NewTLSConfig(config *schema.TLS, rootCAs *x509.CertPool) (tlsConfig *tls.Co
 	}
 
 	return &tls.Config{
-		ServerName:         config.ServerName,
-		InsecureSkipVerify: config.SkipVerify, //nolint:gosec // Informed choice by user. Off by default.
-		MinVersion:         config.MinimumVersion.MinVersion(),
-		MaxVersion:         config.MaximumVersion.MaxVersion(),
-		RootCAs:            rootCAs,
-		Certificates:       certificates,
+		ServerName:           config.ServerName,
+		InsecureSkipVerify:   config.SkipVerify, //nolint:gosec // Informed choice by user. Off by default.
+		MinVersion:           config.MinimumVersion.MinVersion(),
+		MaxVersion:           config.MaximumVersion.MaxVersion(),
+		RootCAs:              rootCAs,
+		Certificates:         certificates,
+		GetClientCertificate: getClientCertificate,
 	}
 }
 

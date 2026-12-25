@@ -175,4 +175,9 @@ By default Authelia uses the system certificate trust for TLS certificate verifi
 [certificates_directory](../miscellaneous/introduction.md#certificates_directory) global option can be used to augment
 this.
 
+For each new [PostgreSQL] database connection, Authelia reloads CA certificates from
+[certificates_directory](../miscellaneous/introduction.md#certificates_directory) as well as any client certificate
+and private key configured via `certificate_chain_path` and `private_key_path` (including for fallback
+[servers](#servers)), without requiring a restart. Existing open database connections remain unaffected.
+
 [PostgreSQL]: https://www.postgresql.org/

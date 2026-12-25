@@ -1015,6 +1015,63 @@ func TestNewTLSConfig(t *testing.T) {
 	}
 }
 
+func TestNewTLSConfigDynamicClientCertificate(t *testing.T) {
+	dir := t.TempDir()
+	certPath := filepath.Join(dir, "client.crt")
+	keyPath := filepath.Join(dir, "client.key")
+
+	cert1PEM, key1PEM, err := GenerateCertificate(RSAKeyBuilder{}.WithKeySize(2048), []string{"client1.example.com"}, time.Now().Add(-time.Hour), time.Hour*24, false)
+	require.NoError(t, err)
+
+	cert2PEM, key2PEM, err := GenerateCertificate(RSAKeyBuilder{}.WithKeySize(2048), []string{"client2.example.com"}, time.Now().Add(-time.Hour), time.Hour*24, false)
+	require.NoError(t, err)
+
+	require.NoError(t, os.WriteFile(certPath, cert1PEM, 0600))
+	require.NoError(t, os.WriteFile(keyPath, key1PEM, 0600))
+
+	tlsConfig := NewTLSConfig(&schema.TLS{
+		CertificateChainPath: certPath,
+		PrivateKeyPath:       keyPath,
+	}, x509.NewCertPool())
+
+	require.NotNil(t, tlsConfig)
+	assert.Empty(t, tlsConfig.Certificates)
+	require.NotNil(t, tlsConfig.GetClientCertificate)
+
+	loaded1, err := tlsConfig.GetClientCertificate(&tls.CertificateRequestInfo{})
+	require.NoError(t, err)
+	require.NotNil(t, loaded1)
+	require.NotNil(t, loaded1.Leaf)
+	assert.Equal(t, []string{"client1.example.com"}, loaded1.Leaf.DNSNames)
+
+	// Replace certificate and key on disk and confirm the next call loads the new pair.
+	require.NoError(t, os.WriteFile(certPath, cert2PEM, 0600))
+	require.NoError(t, os.WriteFile(keyPath, key2PEM, 0600))
+
+	loaded2, err := tlsConfig.GetClientCertificate(&tls.CertificateRequestInfo{})
+	require.NoError(t, err)
+	require.NotNil(t, loaded2)
+	require.NotNil(t, loaded2.Leaf)
+	assert.Equal(t, []string{"client2.example.com"}, loaded2.Leaf.DNSNames)
+	assert.NotEqual(t, loaded1.Leaf.SerialNumber, loaded2.Leaf.SerialNumber)
+
+	// Mismatched certificate and key must return an error rather than falling back.
+	require.NoError(t, os.WriteFile(keyPath, key1PEM, 0600))
+
+	loadedErr, err := tlsConfig.GetClientCertificate(&tls.CertificateRequestInfo{})
+	assert.Nil(t, loadedErr)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to load client certificate")
+
+	// Missing certificate file must return an error.
+	require.NoError(t, os.Remove(certPath))
+
+	loadedErr, err = tlsConfig.GetClientCertificate(&tls.CertificateRequestInfo{})
+	assert.Nil(t, loadedErr)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to load client certificate")
+}
+
 func TestIsInsecureCipherSuite(t *testing.T) {
 	testCases := []struct {
 		name   string
