@@ -5,6 +5,7 @@
 package storage
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/pem"
@@ -17,8 +18,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/stdlib"
+	"github.com/rpadovani/sqlx-v2"
 
 	"github.com/authelia/authelia/v4/internal/configuration/schema"
+	"github.com/authelia/authelia/v4/internal/logging"
 	"github.com/authelia/authelia/v4/internal/utils"
 )
 
@@ -29,9 +32,19 @@ type PostgreSQLProvider struct {
 
 // NewPostgreSQLProvider a PostgreSQL provider.
 func NewPostgreSQLProvider(config *schema.Configuration, caCertPool *x509.CertPool) (provider *PostgreSQLProvider, err error) {
-	var p SQLProvider
+	var (
+		p       SQLProvider
+		connCfg = connConfigPostgreSQL(config.Storage.PostgreSQL, caCertPool)
+		opts    []stdlib.OptionOpenDB
+	)
 
-	if p, err = NewSQLProvider(config, providerPostgres, "pgx", dsnPostgreSQL(config.Storage.PostgreSQL, caCertPool)); err != nil {
+	if beforeConnect := newPostgreSQLBeforeConnectFunc(config); beforeConnect != nil {
+		opts = append(opts, stdlib.OptionBeforeConnect(beforeConnect))
+	}
+
+	if p, err = newSQLProviderWithOpenDB(config, providerPostgres, "pgx", func() (*sqlx.DB, error) {
+		return sqlx.NewDb(stdlib.OpenDB(*connCfg, opts...), "pgx"), nil
+	}); err != nil {
 		return nil, err
 	}
 
@@ -276,8 +289,8 @@ func NewPostgreSQLProvider(config *schema.Configuration, caCertPool *x509.CertPo
 	return provider, nil
 }
 
-func dsnPostgreSQL(config *schema.StoragePostgreSQL, globalCACertPool *x509.CertPool) (dsn string) {
-	dsnConfig, _ := pgx.ParseConfig("")
+func connConfigPostgreSQL(config *schema.StoragePostgreSQL, globalCACertPool *x509.CertPool) (dsnConfig *pgx.ConnConfig) {
+	dsnConfig, _ = pgx.ParseConfig("")
 
 	dsnConfig.Host, dsnConfig.Port = dsnPostgreSQLHostPort(config.Address)
 	dsnConfig.Database = config.Database
@@ -294,7 +307,59 @@ func dsnPostgreSQL(config *schema.StoragePostgreSQL, globalCACertPool *x509.Cert
 		dsnPostgreSQLFallbacks(config, globalCACertPool, dsnConfig)
 	}
 
-	return stdlib.RegisterConnConfig(dsnConfig)
+	return dsnConfig
+}
+
+func newPostgreSQLBeforeConnectFunc(config *schema.Configuration) func(ctx context.Context, connConfig *pgx.ConnConfig) error {
+	if config == nil || config.CertificatesDirectory == "" || !hasPostgreSQLModernTLS(config.Storage.PostgreSQL) {
+		return nil
+	}
+
+	certDir := config.CertificatesDirectory
+	pgConfig := config.Storage.PostgreSQL
+
+	return func(_ context.Context, connConfig *pgx.ConnConfig) error {
+		caCertPool, warnings, errs := utils.NewX509CertPool(certDir)
+		if len(warnings) != 0 {
+			log := logging.Logger()
+
+			for _, warn := range warnings {
+				log.WithError(warn).Warn("Error occurred loading system certificate pool while reloading PostgreSQL TLS certificates")
+			}
+		}
+
+		if len(errs) != 0 {
+			return fmt.Errorf("failed to reload certificates from directory '%s': %w", certDir, errors.Join(errs...))
+		}
+
+		if pgConfig.TLS != nil {
+			connConfig.TLSConfig = loadPostgreSQLModernTLSConfig(pgConfig.TLS, caCertPool)
+		}
+
+		if len(pgConfig.Servers) != 0 {
+			dsnPostgreSQLFallbacks(pgConfig, caCertPool, connConfig)
+		}
+
+		return nil
+	}
+}
+
+func hasPostgreSQLModernTLS(config *schema.StoragePostgreSQL) bool {
+	if config == nil {
+		return false
+	}
+
+	if config.TLS != nil {
+		return true
+	}
+
+	for _, server := range config.Servers {
+		if server.TLS != nil {
+			return true
+		}
+	}
+
+	return false
 }
 
 func dsnPostgreSQLHostPort(address *schema.AddressTCP) (host string, port uint16) {

@@ -360,6 +360,21 @@ the server.
 The value must be one or more certificates encoded in the DER base64 ([RFC4648]) encoded PEM format. If more than one
 certificate is provided, in top down order, each certificate must be signed by the next certificate if provided.
 
+Cannot be configured at the same time as [certificate_chain_path](#certificate_chain_path).
+
+#### certificate_chain_path
+
+{{< confkey type="string" required="no" >}}
+
+The path to a file containing the PEM-encoded certificate chain/bundle to be used with
+[private_key_path](#private_key_path) to perform mutual TLS authentication with the server.
+
+Unlike [certificate_chain](#certificate_chain), the certificate chain and private key are reloaded from disk for each
+new TLS handshake, allowing certificates to be rotated without restarting Authelia.
+
+Must be configured together with [private_key_path](#private_key_path) and cannot be configured at the same time as
+[certificate_chain](#certificate_chain).
+
 #### private_key
 
 {{< confkey type="string" required="no" secret="yes" >}}
@@ -370,6 +385,21 @@ material of the private key must match the private key of the first certificate 
 
 The value must be one private key encoded in the DER base64 ([RFC4648]) encoded PEM format and must be encoded per the
 [PKCS#8], [PKCS#1], or [SECG1] specifications.
+
+Cannot be configured at the same time as [private_key_path](#private_key_path).
+
+#### private_key_path
+
+{{< confkey type="string" required="no" >}}
+
+The path to a file containing the PEM-encoded private key to be used with
+[certificate_chain_path](#certificate_chain_path) for mutual TLS authentication with the server.
+
+Unlike [private_key](#private_key), the private key and certificate chain are reloaded from disk for each new TLS
+handshake, allowing certificates to be rotated without restarting Authelia.
+
+Must be configured together with [certificate_chain_path](#certificate_chain_path) and cannot be configured at the same
+time as [private_key](#private_key).
 
 [PKCS#8]: https://datatracker.ietf.org/doc/html/rfc5208
 [PKCS#1]: https://datatracker.ietf.org/doc/html/rfc8017
